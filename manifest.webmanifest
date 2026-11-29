@@ -1,0 +1,9 @@
+{
+  "name": "LIFE LEVELING SYSTEM",
+  "short_name": "LIFE LEVELING",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#101916",
+  "theme_color": "#101916",
+  "description": "自分の人生を、自分で攻略する。"
+}

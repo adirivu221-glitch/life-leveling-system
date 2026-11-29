@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101b18">
+  <title>LIFE LEVELING SYSTEM</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div>
+        <div class="eyebrow">LIFE LEVELING SYSTEM</div>
+        <div class="brand">自分の人生を、<span>自分で攻略する。</span></div>
+      </div>
+      <button class="icon-button" id="settingsBtn" aria-label="設定">⚙</button>
+    </header>
+
+    <main>
+      <section class="screen active" id="homeScreen">
+        <div class="hero-world" id="world">
+          <div class="world-shade"></div>
+          <div class="scene-midground" aria-hidden="true"></div>
+          <div class="scene-foreground" aria-hidden="true"></div>
+          <div class="world-top">
+            <div class="day-chip"><span class="sun-moon" id="timeIcon">☾</span><span id="timeLabel">CAMP / NIGHT</span></div>
+            <span class="time-caption" id="timeCaption">焚き火のそばで休憩中</span>
+          </div>
+          <div class="player-hud">
+            <div class="avatar-mini">冒</div>
+            <div class="player-info">
+              <strong id="playerName">冒険者</strong>
+              <span><b id="rankLabel">RANK I</b>　LV.<b id="levelLabel">1</b> <small id="levelCapTag" style="color:#a5c58e">(上限Lv.10)</small></span>
+              <div class="xp-track"><i id="xpBar"></i></div>
+              <small id="xpLabel">0 / 100 EXP</small>
+            </div>
+          </div>
+
+          <div class="home-world-content">
+            <div class="world-callout">
+              <span class="tiny-label">YOUR JOURNEY</span>
+              <strong id="worldMessage">今日も一歩、前へ。</strong>
+              <span id="worldSub">積み重ねた行動が、未来の自分をつくる。</span>
+            </div>
+            <div class="campfire-light" aria-hidden="true"></div>
+            <div class="campfire-flicker" aria-hidden="true"><i></i><b></b></div>
+            <div class="hero-character" aria-label="主人公">
+              <img class="hero-sprite" id="heroSprite" src="assets/hero-three-quarter.png" alt="森のキャンプで休む冒険者">
+            </div>
+            <button class="chest-button" id="openExplore" aria-label="探索を開く">
+              <img src="assets/chest-half-open.png" alt="少し開いた木製の宝箱">
+              <span>探索する</span>
+              <i class="chest-pulse"></i>
+            </button>
+            <div class="world-hint">宝箱をタップして探索へ</div>
+          </div>
+          <div class="world-bottom">
+            <div class="days-card">
+              <span>目標まで</span>
+              <strong><b id="daysLeft">--</b><small> DAYS</small></strong>
+            </div>
+            <div class="pace-card">
+              <span>成長ペース</span>
+              <strong id="paceText">目標日を設定しよう</strong>
+              <small id="paceSub">Lv.100を目指そう</small>
+            </div>
+          </div>
+        </div>
+
+        <div id="homeCapNotice"></div>
+
+        <div class="section-heading">
+          <div><span class="eyebrow">MAIN OBJECTIVE</span><h2>メインクエスト</h2></div>
+          <button class="text-button" data-go-filter="main">メイン一覧 ›</button>
+        </div>
+        <div id="homeMainQuestList" class="quest-stack"></div>
+
+        <div class="section-heading">
+          <div><span class="eyebrow">TODAY'S ADVENTURE</span><h2>今日のクエスト</h2></div>
+          <button class="text-button" data-go-filter="daily">すべて見る ›</button>
+        </div>
+        <div id="homeQuestList" class="quest-stack"></div>
+
+        <div class="quick-grid">
+          <button class="quick-card" data-go="stats"><span class="quick-icon">⬡</span><b>ステータス</b><small>成長を確認</small></button>
+          <button class="quick-card" data-go="records"><span class="quick-icon">▤</span><b>レコード</b><small>積み重ねの記録</small></button>
+        </div>
+      </section>
+
+      <section class="screen" id="questsScreen">
+        <div class="page-heading"><span class="eyebrow">QUEST BOARD</span><h1>クエスト</h1><p>行動を積み重ねて、経験値と能力を獲得しよう。</p></div>
+        <div id="questCapBanner"></div>
+        <div class="filter-row" id="questFilters">
+          <button class="filter active" data-filter="all">すべて</button>
+          <button class="filter" data-filter="daily">デイリー</button>
+          <button class="filter" data-filter="weekly">ウィークリー</button>
+          <button class="filter" data-filter="main">メイン</button>
+          <button class="filter" data-filter="side">サイド</button>
+          <button class="filter" data-filter="challenge">チャレンジ</button>
+        </div>
+        <div id="questList" class="quest-stack"></div>
+        <button class="primary-button full" id="addQuestBtn">＋ クエストを追加</button>
+      </section>
+
+      <section class="screen" id="calendarScreen">
+        <div class="page-heading"><span class="eyebrow">ADVENTURE JOURNAL</span><h1>カレンダー</h1><p>冒険日誌に予定を刻み、EXP倍率と通知を管理しよう。</p></div>
+
+        <div class="panel notif-bar-panel" id="calNotifBar"></div>
+
+        <div class="panel calendar-panel">
+          <div class="cal-nav">
+            <button class="cal-nav-btn" id="calPrevMonth" aria-label="前月">‹ 前月</button>
+            <div class="cal-month-title" id="calMonthTitle">2026年 11月</div>
+            <button class="cal-nav-btn" id="calNextMonth" aria-label="翌月">翌月 ›</button>
+          </div>
+          <div class="cal-legend">
+            <span><i class="dot cat-parttime"></i>バイト</span>
+            <span><i class="dot cat-play"></i>遊び・外出</span>
+            <span><i class="dot cat-other"></i>その他</span>
+            <span><i class="mark-quest">★</i>クエスト</span>
+            <span><i class="mark-workout">💪</i>筋トレ</span>
+          </div>
+          <div class="cal-weekdays">
+            <span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span>
+          </div>
+          <div class="cal-grid" id="calGrid"></div>
+        </div>
+
+        <div class="panel cal-day-panel" id="calDayDetail"></div>
+
+        <div class="panel cal-summary-panel" id="calMonthSummary"></div>
+      </section>
+
+      <section class="screen" id="statsScreen">
+        <div class="page-heading"><span class="eyebrow">PLAYER STATUS</span><h1>ステータス</h1><p>日々の行動が、6つの能力に反映される。</p></div>
+        <div class="status-overview panel">
+          <div class="level-orb"><span>LV.</span><b id="statsLevel">1</b></div>
+          <div class="status-summary"><b id="statsRank">RANK I</b><strong id="statsXp">0 EXP</strong><small id="statsStage">STAGE 1</small><small id="statsCapInfo" style="color:var(--gold)">現在の上限: Lv.10</small></div>
+        </div>
+        <div class="status-grid" id="statusGrid"></div>
+        <div class="panel">
+          <div class="panel-title"><h3>成長の記録</h3><span>累計</span></div>
+          <div id="statHistory" class="history-list"><p class="muted">クエストを達成すると、ここに成長が記録される。</p></div>
+        </div>
+      </section>
+
+      <section class="screen" id="achievementsScreen">
+        <div class="page-heading"><span class="eyebrow">ACHIEVEMENTS</span><h1>アチーブメント</h1><p>歩んできた証を集めよう。</p></div>
+        <div class="achievement-summary panel"><b id="achievementCount">0 / 8</b><span>獲得した称号・実績</span></div>
+        <div id="achievementList" class="achievement-grid"></div>
+      </section>
+
+      <section class="screen" id="recordsScreen">
+        <div class="page-heading"><span class="eyebrow">CHRONICLE LOG</span><h1>レコード</h1><p>今日までの冒険の記録帳を振り返る。</p></div>
+        <div class="record-grid">
+          <div class="record-card"><span>達成クエスト</span><b id="recordCompleted">0</b><small>QUESTS</small></div>
+          <div class="record-card"><span>獲得経験値</span><b id="recordXp">0</b><small>EXP</small></div>
+          <div class="record-card"><span>学習・活動時間</span><b id="recordMinutes">0</b><small>MINUTES</small></div>
+          <div class="record-card"><span>探索回数</span><b id="recordExplores">0</b><small>EXPEDITIONS</small></div>
+        </div>
+        <div class="panel">
+          <div class="panel-title"><h3>最近の冒険</h3><span>最新10件</span></div>
+          <div id="recordList" class="history-list"><p class="muted">まだ記録はありません。</p></div>
+        </div>
+        <div class="panel">
+          <div class="panel-title"><h3>データ管理</h3></div>
+          <p class="muted">機種変更やバックアップ用にデータを保存・復元できます。</p>
+          <div class="button-row"><button class="secondary-button" id="exportBtn">バックアップ保存</button><button class="secondary-button" id="importBtn">復元</button></div>
+          <input type="file" id="importFile" accept="application/json" hidden>
+        </div>
+      </section>
+
+
+      <section class="screen" id="trainingScreen">
+        <div class="page-heading"><span class="eyebrow">PHYSICAL FORGE</span><h1>鍛錬</h1><p>肉体を鍛え、自己ベストと成長の軌跡を刻もう。</p></div>
+
+        <div class="filter-row" id="trainingSubTabs">
+          <button class="filter active" data-tr-tab="home">鍛錬ホーム</button>
+          <button class="filter" data-tr-tab="graph">推移グラフ</button>
+          <button class="filter" data-tr-tab="pr">自己ベスト</button>
+          <button class="filter" data-tr-tab="stats">鍛錬統計</button>
+          <button class="filter" data-tr-tab="logs">全記録一覧</button>
+        </div>
+
+        <!-- Sub-view 1: Training Home -->
+        <div class="tr-subview active" id="trViewHome">
+          <div class="record-grid" id="trMonthlySummaryGrid">
+            <div class="record-card"><span>今月のトレーニング回数</span><b id="trMonthCount">0</b><small>SESSIONS</small></div>
+            <div class="record-card"><span>今月の総ボリューム</span><b id="trMonthVolume">0</b><small>KG (重量×回数)</small></div>
+          </div>
+
+          <button class="primary-button full" id="openTrainingFormBtn" style="margin-top:0;margin-bottom:14px">⚔ トレーニングを記録する</button>
+
+          <div class="panel">
+            <div class="panel-title"><h3>自己ベスト更新履歴</h3><span>PR LOG</span></div>
+            <div id="trPrHistoryList" class="history-list"><p class="muted">トレーニングを記録すると、自己ベスト更新履歴がここに刻まれます。</p></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title"><h3>直近のトレーニング記録</h3><button class="text-button" data-tr-jump="logs">すべて見る ›</button></div>
+            <div id="trRecentList" class="tr-session-stack"><p class="muted">まだトレーニング記録がありません。「トレーニングを記録する」から最初の記録を登録しよう。</p></div>
+          </div>
+        </div>
+
+        <!-- Sub-view 2: Exercise Weight Progression Line Chart -->
+        <div class="tr-subview" id="trViewGraph">
+          <div class="panel">
+            <div class="panel-title"><h3>種目別 重量推移グラフ</h3><span>MAX / EST 1RM</span></div>
+            <div class="form-field" style="margin-top:10px">
+              <label>種目を選択（記録済み種目）</label>
+              <select id="trGraphExerciseSelect"></select>
+            </div>
+            <div class="tr-graph-mode-row" id="trGraphModeRow">
+              <button class="filter active" data-tr-gmode="maxWeight">最高重量 (kg)</button>
+              <button class="filter" data-tr-gmode="est1rm">推定1RM (kg)</button>
+              <button class="filter" data-tr-gmode="volume">総ボリューム (kg)</button>
+            </div>
+            <div id="trGraphContainer" class="tr-chart-box"></div>
+            <p class="muted" style="margin-top:8px;font-size:9px">※推定1RMは Epley式（重量 × (1 + 回数 ÷ 30)）による算出値であり、実測値ではありません。</p>
+          </div>
+        </div>
+
+        <!-- Sub-view 3: Personal Records (PR) -->
+        <div class="tr-subview" id="trViewPr">
+          <div class="panel">
+            <div class="panel-title"><h3>種目別 自己ベスト一覧</h3><span>AUTO AGGREGATED</span></div>
+            <p class="muted" style="margin-top:6px">全トレーニング記録から種目ごとの「最高重量」「最高回数」「推定1RM」を自動集計しています。<br>※推定1RMは Epley式（重量 × (1 + 回数 ÷ 30)）で算出した<strong>推定値</strong>であり、実測値ではありません（1回挙上の場合は実重量と一致）。</p>
+            <div id="trPrBoardList" class="tr-pr-grid"></div>
+          </div>
+        </div>
+
+        <!-- Sub-view 4: Training Statistics -->
+        <div class="tr-subview" id="trViewStats">
+          <div class="panel">
+            <div class="panel-title"><h3>PUSH・PULL・LEG の割合</h3><span>SPLIT RATIO</span></div>
+            <div id="trSplitChartBox"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title"><h3>月ごとのトレーニング回数</h3><span>MONTHLY SESSIONS</span></div>
+            <div id="trMonthlyCountChartBox" class="tr-chart-box"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title"><h3>月ごとの総ボリューム</h3><span>MONTHLY VOLUME (kg)</span></div>
+            <div id="trMonthlyVolChartBox" class="tr-chart-box"></div>
+          </div>
+        </div>
+
+        <!-- Sub-view 5: All Training Logs -->
+        <div class="tr-subview" id="trViewLogs">
+          <div class="panel">
+            <div class="panel-title"><h3>全トレーニング履歴</h3><span id="trTotalLogsBadge">0件</span></div>
+            <div id="trAllLogsList" class="tr-session-stack" style="margin-top:10px"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen" id="exploreScreen">
+        <div class="page-heading"><span class="eyebrow">EXPLORATION</span><h1>探索エリア</h1><p>森の奥へ進み、素材や発見を持ち帰ろう。</p></div>
+        <div class="area-list" id="areaList"></div>
+        <div class="panel exploration-note"><b>探索について</b><p>探索中はタイマーが進み、終了すると報酬を獲得できます。時間が長いほど素材を見つけるチャンスが増えます。</p></div>
+        <button class="secondary-button full" data-go="home">ホームに戻る</button>
+      </section>
+    </main>
+
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-screen="home"><span class="px-ico">⌂</span><small>ホーム</small></button>
+      <button class="nav-item" data-screen="quests"><span class="px-ico">▤</span><small>クエスト</small></button>
+      <button class="nav-item" data-screen="training"><span class="px-ico">⚔</span><small>鍛錬</small></button>
+      <button class="nav-item" data-screen="calendar"><span class="px-ico">◫</span><small>予定</small></button>
+      <button class="nav-item" data-screen="stats"><span class="px-ico">⬡</span><small>能力</small></button>
+      <button class="nav-item" data-screen="achievements"><span class="px-ico">♜</span><small>実績</small></button>
+      <button class="nav-item" data-screen="records"><span class="px-ico">▣</span><small>記録</small></button>
+    </nav>
+  </div>
+
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal" id="modalContent"></div>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script src="script.js"></script>
+</body>
+</html>
