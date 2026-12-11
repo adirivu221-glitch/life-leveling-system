@@ -154,7 +154,8 @@ function calcDynamicLevelCap(){
  }
  const cleared=mains.filter(isMainQuestCleared).length;
  if(cleared>=total)return 100;
- return Math.min(100,Math.max(0,Math.floor(100*(cleared/total))));
+  const denom=total+1;
+ return Math.min(100,Math.max(1,Math.floor(100*((cleared+1)/denom))));
 }
 function syncLevelCap(){
  const prevCap=typeof state.levelCap==='number'&&!isNaN(state.levelCap)?state.levelCap:calcDynamicLevelCap();
@@ -300,7 +301,7 @@ function questCard(q){
  if(q.type!=='main')return '';
  const mAll=getMainQuests();
  const mCleared=mAll.filter(isMainQuestCleared).length;
- const nextCap=mAll.length>0?Math.min(100,Math.floor(100*((mCleared+1)/mAll.length))):100;
+ const nextCap=mAll.length>0?Math.min(100,Math.floor(100*((mCleared+2)/(mAll.length+1)))):100;
  return ` ・ 🔓クリアで上限Lv.${nextCap}`;
 })();
  const deadlineLine=(q.type==='main'&&q.deadline)?(()=>{
@@ -317,7 +318,7 @@ function renderCapNotices(){
  const mains=getMainQuests();
  const cleared=mains.filter(isMainQuestCleared).length;
  const total=mains.length;
- const nextPreview=total>0?Math.min(100,Math.floor(100*(Math.min(total,cleared+1)/total))):100;
+ const nextPreview=total>0?Math.min(100,Math.floor(100*(Math.min(total+1,cleared+2)/(total+1)))):100;
  const statusLine=total>0
   ?`メインクエスト進捗: ${cleared}/${total} クリア（現在上限: Lv.${cap} / 次クリア時: Lv.${nextPreview}）`
   :`メインクエスト未登録（0件 / 現在上限: Lv.${cap}・最大Lv.100）`;
