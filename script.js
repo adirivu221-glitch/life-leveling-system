@@ -2044,3 +2044,93 @@ if('serviceWorker'in navigator){
   });
  });
 }
+function getHexParameterScores() {
+  const s = typeof state !== 'undefined' ? state : {};
+  const lv = Number(s.level || 1);
+  const quests = Array.isArray(s.quests) ? s.quests : [];
+  const clearedCount = quests.filter(q => Boolean(q.cleared || q.doneKey)).length;
+  const workouts = Array.isArray(s.workouts)
+    ? s.workouts
+    : Array.isArray(s.trainingLogs)
+      ? s.trainingLogs
+      : [];
+
+  const clamp100 = v => Math.max(10, Math.min(100, Math.round(v)));
+
+  return [
+    { label: '筋力', value: clamp100(20 + workouts.length * 6 + lv * 2) },
+    { label: '知力', value: clamp100(20 + clearedCount * 8 + lv * 2) },
+    { label: '行動力', value: clamp100(25 + (clearedCount + workouts.length) * 5) },
+    { label: '継続力', value: clamp100(20 + lv * 5 + workouts.length * 3) },
+    { label: '体力', value: clamp100(20 + workouts.length * 7 + clearedCount * 2) },
+    { label: '精神力', value: clamp100(25 + lv * 4 + clearedCount * 6) }
+  ];
+}
+
+function renderHexRadarChart() {
+  const svg = document.getElementById('hexRadarSvg');
+  const statsEl = document.getElementById('hexRadarStats');
+  if (!svg) return;
+
+  const params = getHexParameterScores();
+  const cx = 160;
+  const cy = 150;
+  const maxR = 92;
+  const labelR = 118;
+  const sides = 6;
+
+  const pointAt = (index, ratio) => {
+    const angle = (-90 + index * (360 / sides)) * (Math.PI / 180);
+    return {
+      x: cx + Math.cos(angle) * maxR * ratio,
+      y: cy + Math.sin(angle) * maxR * ratio
+    };
+  };
+
+  let content = '';
+
+  // 外枠・目盛り（25%, 50%, 75%, 100%）
+  [0.25, 0.5, 0.75, 1].forEach(level => {
+    const pts = [];
+    for (let i = 0; i < sides; i++) {
+      const p = pointAt(i, level);
+      pts.push(`${p.x.toFixed(1)},${p.y.toFixed(1)}`);
+    }
+    content += `<polygon points="${pts.join(' ')}" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1" />`;
+  });
+
+  // 中心から各頂点への線とラベル
+  for (let i = 0; i < sides; i++) {
+    const outer = pointAt(i, 1);
+    const angle = (-90 + i * (360 / sides)) * (Math.PI / 180);
+    const lx = cx + Math.cos(angle) * labelR;
+    const ly = cy + Math.sin(angle) * labelR;
+
+    content += `<line x1="${cx}" y1="${cy}" x2="${outer.x.toFixed(1)}" y2="${outer.y.toFixed(1)}" stroke="rgba(255,255,255,0.14)" stroke-width="1" />`;
+    content += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" fill="#e5e7eb" font-size="12" font-weight="600" text-anchor="middle" dominant-baseline="central">${params[i].label}</text>`;
+  }
+
+  // 現在のステータス多角形
+  const valPts = params.map((p, i) => {
+    const pt = pointAt(i, p.value / 100);
+    return `${pt.x.toFixed(1)},${pt.y.toFixed(1)}`;
+  });
+
+  content += `<polygon points="${valPts.join(' ')}" fill="rgba(56, 189, 248, 0.28)" stroke="#38bdf8" stroke-width="2" />`;
+
+  params.forEach((p, i) => {
+    const pt = pointAt(i, p.value / 100);
+    content += `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="3.5" fill="#7dd3fc" />`;
+  });
+
+  svg.innerHTML = content;
+
+  if (statsEl) {
+    statsEl.innerHTML = params
+      .map(p => `<div style="display:flex;justify-content:space-between;padding:4px 8px;background:rgba(255,255,255,0.04);border-radius:8px;"><span>${p.label}</span><strong>${p.value}</strong></div>`)
+      .join('');
+  }
+}
+
+document.addEventListener('DOMContentLoaded', renderHexRadarChart);
+window.addEventListener('load', renderHexRadarChart);
