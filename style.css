@@ -641,3 +641,15 @@
 .quest-deadline.is-overdue{color:#f0a09a}
 .quest-actions{display:flex;align-items:center;gap:6px}
 .deadline-edit-button{background:#263b31;border-color:#617b67;color:#dcebdc}
+
+html, body {
+  touch-action: manipulation;
+}
+
+button, a, [role="button"], .filter, .nav-item, .quick-card {
+  touch-action: manipulation;
+}
+
+input, select, textarea {
+  font-size: 16px !important;
+}
