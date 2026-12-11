@@ -2263,3 +2263,174 @@ document.addEventListener('click', event => {
     console.warn('cleanup skipped:', e);
   }
 })();
+
+function findQuestsArray() {
+  if (typeof state !== 'undefined' && state && typeof state === 'object') {
+    for (const k of ['quests', 'questList', 'mainQuests', 'subQuests', 'dailyQuests']) {
+      if (Array.isArray(state[k])) return { arr: state[k], owner: state, key: k };
+    }
+  }
+  for (const name of ['quests', 'questList', 'mainQuests', 'subQuests', 'dailyQuests']) {
+    try {
+      const val = Function(`return typeof ${name} !== "undefined" ? ${name} : null`)();
+      if (Array.isArray(val)) return { arr: val, owner: null, key: name };
+    } catch (_) {}
+  }
+  return null;
+}
+
+function refreshQuestViews() {
+  const fns = [
+    'renderQuests',
+    'renderQuestList',
+    'renderMainQuests',
+    'renderSubQuests',
+    'renderDailyQuests',
+    'renderHome',
+    'renderAll',
+    'saveState'
+  ];
+  fns.forEach(fnName => {
+    try {
+      const fn = Function(`return typeof ${fnName} === "function" ? ${fnName} : null`)();
+      if (fn) fn();
+    } catch (_) {}
+  });
+}
+
+function ensureQuestEditButtons() {
+  const questScreen = document.querySelector('#questScreen, #questsScreen, [data-screen="quest"], [data-screen="quests"]');
+  const root = questScreen || document.body;
+  const target = findQuestsArray();
+  if (!target || !Array.isArray(target.arr)) return;
+
+  const cards = root.querySelectorAll('[data-quest-id], [data-id], .quest-card, .quest-item, li');
+  cards.forEach((card, index) => {
+    if (card.querySelector('.quest-edit-btn-added')) return;
+    const text = (card.textContent || '').trim();
+    if (!text) return;
+
+    const existingBtn = Array.from(card.querySelectorAll('button')).find(b =>
+      (b.textContent || '').includes('編集')
+    );
+    if (existingBtn) return;
+
+    const actionArea =
+      card.querySelector('.quest-actions, .card-actions, .btn-group, .actions') || card;
+
+    const editBtn = document.createElement('button');
+    editBtn.type = 'button';
+    editBtn.textContent = '編集';
+    editBtn.className = 'quest-edit-btn-added';
+    editBtn.style.marginLeft = '6px';
+    editBtn.dataset.questIndex = String(index);
+    const qId = card.dataset.questId || card.dataset.id || '';
+    if (qId) editBtn.dataset.questId = qId;
+
+    actionArea.appendChild(editBtn);
+  });
+}
+
+function openQuestEditor(questObj, fallbackIndex, listArr) {
+  const item = questObj || (Array.isArray(listArr) ? listArr[fallbackIndex] : null);
+  if (!item || typeof item !== 'object') return;
+
+  const currentTitle = item.title ?? item.name ?? item.text ?? '';
+  const nextTitle = window.prompt('クエスト名を編集:', String(currentTitle));
+  if (nextTitle === null) return;
+
+  const trimmedTitle = nextTitle.trim();
+  if (trimmedTitle) {
+    if ('title' in item || !('name' in item || 'text' in item)) item.title = trimmedTitle;
+    if ('name' in item) item.name = trimmedTitle;
+    if ('text' in item) item.text = trimmedTitle;
+  }
+
+  if ('memo' in item || 'description' in item || 'note' in item) {
+    const curMemo = item.memo ?? item.description ?? item.note ?? '';
+    const nextMemo = window.prompt('メモ・詳細を編集（空欄も可）:', String(curMemo));
+    if (nextMemo !== null) {
+      if ('memo' in item) item.memo = nextMemo;
+      if ('description' in item) item.description = nextMemo;
+      if ('note' in item) item.note = nextMemo;
+    }
+  }
+
+  if ('dueDate' in item || 'deadline' in item || 'date' in item) {
+    const curDate = item.dueDate ?? item.deadline ?? item.date ?? '';
+    const nextDate = window.prompt('期限・日付を編集（例: 2026-12-20）:', String(curDate));
+    if (nextDate !== null) {
+      if ('dueDate' in item) item.dueDate = nextDate;
+      if ('deadline' in item) item.deadline = nextDate;
+      if ('date' in item) item.date = nextDate;
+    }
+  }
+
+  refreshQuestViews();
+  setTimeout(ensureQuestEditButtons, 50);
+  if (typeof showToast === 'function') {
+    showToast('クエストを更新しました');
+  }
+}
+
+document.addEventListener('click', event => {
+  const btn = event.target.closest('button, [role="button"]');
+  if (!btn) return;
+
+  const label = (btn.textContent || '').trim();
+  const inQuestArea = Boolean(
+    btn.closest('#questScreen, #questsScreen, [data-screen="quest"], [data-screen="quests"], .quest-card, .quest-item')
+  );
+  if (!inQuestArea || !label.includes('編集')) return;
+
+  const target = findQuestsArray();
+  if (!target || !Array.isArray(target.arr)) return;
+
+  const card = btn.closest('[data-quest-id], [data-id], .quest-card, .quest-item, li');
+  const qId =
+    btn.dataset.questId ||
+    btn.dataset.id ||
+    (card && (card.dataset.questId || card.dataset.id)) ||
+    '';
+
+  let found = null;
+  let foundIdx = -1;
+
+  if (qId) {
+    foundIdx = target.arr.findIndex(q => q && String(q.id) === String(qId));
+    if (foundIdx !== -1) found = target.arr[foundIdx];
+  }
+
+  if (!found && card) {
+    const titleEl = card.querySelector('h1, h2, h3, h4, .quest-title, .title, strong');
+    const cardTitle = titleEl ? (titleEl.textContent || '').trim() : '';
+    if (cardTitle) {
+      foundIdx = target.arr.findIndex(q => {
+        if (!q) return false;
+        const qt = String(q.title ?? q.name ?? q.text ?? '').trim();
+        return qt && cardTitle.includes(qt);
+      });
+      if (foundIdx !== -1) found = target.arr[foundIdx];
+    }
+  }
+
+  if (!found && btn.dataset.questIndex !== undefined) {
+    foundIdx = Number(btn.dataset.questIndex);
+    if (!Number.isNaN(foundIdx) && target.arr[foundIdx]) {
+      found = target.arr[foundIdx];
+    }
+  }
+
+  if (found || foundIdx !== -1) {
+    event.preventDefault();
+    event.stopPropagation();
+    openQuestEditor(found, foundIdx, target.arr);
+  }
+}, true);
+
+window.addEventListener('load', () => {
+  setTimeout(ensureQuestEditButtons, 150);
+});
+document.addEventListener('click', () => {
+  setTimeout(ensureQuestEditButtons, 120);
+});
