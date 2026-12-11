@@ -2223,3 +2223,43 @@ document.addEventListener('click', event => {
     }
   }
 }, true);
+
+(function purgeLegacyImportedWorkoutsOnce() {
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (!key) continue;
+      const raw = localStorage.getItem(key);
+      if (!raw || (!raw.includes('hist_tr_') && !raw.includes('2026-07-02'))) continue;
+
+      const parsed = JSON.parse(raw);
+      let changed = false;
+
+      const cleanList = arr => {
+        if (!Array.isArray(arr)) return arr;
+        const next = arr.filter(item => {
+          if (!item || typeof item !== 'object') return true;
+          const id = String(item.id || '');
+          const isLegacy = id.startsWith('hist_tr_') || item.date === '2026-07-02';
+          if (isLegacy) changed = true;
+          return !isLegacy;
+        });
+        return next;
+      };
+
+      if (Array.isArray(parsed)) {
+        const cleaned = cleanList(parsed);
+        if (changed) localStorage.setItem(key, JSON.stringify(cleaned));
+      } else if (parsed && typeof parsed === 'object') {
+        ['trainingLogs', 'workouts', 'trainingHistory', 'exerciseLogs'].forEach(k => {
+          if (Array.isArray(parsed[k])) {
+            parsed[k] = cleanList(parsed[k]);
+          }
+        });
+        if (changed) localStorage.setItem(key, JSON.stringify(parsed));
+      }
+    }
+  } catch (e) {
+    console.warn('cleanup skipped:', e);
+  }
+})();
