@@ -2134,3 +2134,92 @@ function renderHexRadarChart() {
 
 document.addEventListener('DOMContentLoaded', renderHexRadarChart);
 window.addEventListener('load', renderHexRadarChart);
+function findTrainingLogsArray() {
+  if (typeof state !== 'undefined' && state && typeof state === 'object') {
+    for (const k of ['trainingLogs', 'workouts', 'trainingHistory', 'exerciseLogs']) {
+      if (Array.isArray(state[k])) return { arr: state[k], owner: state, key: k };
+    }
+  }
+  for (const name of ['trainingLogs', 'workouts', 'trainingHistory', 'exerciseLogs']) {
+    try {
+      const val = Function(`return typeof ${name} !== "undefined" ? ${name} : null`)();
+      if (Array.isArray(val)) return { arr: val, owner: null, key: name };
+    } catch (_) {}
+  }
+  return null;
+}
+
+function refreshTrainingViews() {
+  const fns = [
+    'renderTraining',
+    'renderTrainingLogs',
+    'renderTrainingHome',
+    'renderTrainingStats',
+    'renderPrBoard',
+    'renderAll',
+    'saveState'
+  ];
+  fns.forEach(fnName => {
+    try {
+      const fn = Function(`return typeof ${fnName} === "function" ? ${fnName} : null`)();
+      if (fn) fn();
+    } catch (_) {}
+  });
+  if (typeof renderHexRadarChart === 'function') {
+    renderHexRadarChart();
+  }
+}
+
+document.addEventListener('click', event => {
+  const btn = event.target.closest('button, [role="button"]');
+  if (!btn) return;
+
+  const isInsideTraining = Boolean(btn.closest('#trainingScreen, #trViewLogs, #trRecentList, #trAllLogsList'));
+  const labelText = (btn.textContent || '').trim();
+  if (!isInsideTraining && !labelText.includes('削除')) return;
+  if (!labelText.includes('削除')) return;
+
+  const target = findTrainingLogsArray();
+  if (!target || !Array.isArray(target.arr)) return;
+
+  const card = btn.closest('[data-id], [data-session-id], [data-log-id], .tr-session-card, .panel, article, li');
+  const rawId =
+    btn.dataset.id ||
+    btn.dataset.sessionId ||
+    btn.dataset.logId ||
+    (card && (card.dataset.id || card.dataset.sessionId || card.dataset.logId)) ||
+    '';
+
+  event.preventDefault();
+  event.stopPropagation();
+
+  let removed = false;
+  if (rawId) {
+    const idx = target.arr.findIndex(item => String(item && item.id) === String(rawId));
+    if (idx !== -1) {
+      target.arr.splice(idx, 1);
+      removed = true;
+    }
+  }
+
+  if (!removed && card) {
+    const parent = card.parentElement;
+    if (parent) {
+      const siblings = Array.from(parent.children).filter(el => el.contains(btn));
+      if (siblings.length === 1 && target.arr.length > 0) {
+        target.arr.pop();
+        removed = true;
+      }
+    }
+  }
+
+  if (removed) {
+    refreshTrainingViews();
+    if (card && card.isConnected) {
+      card.remove();
+    }
+    if (typeof showToast === 'function') {
+      showToast('トレーニング記録を削除しました');
+    }
+  }
+}, true);
