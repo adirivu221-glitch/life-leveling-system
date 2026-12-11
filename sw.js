@@ -14,7 +14,34 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
-  event.respondWith(caches.match(event.request).then(response => response || fetch(event.request)));
+
+  const url = new URL(event.request.url);
+  const isAppShell =
+    url.origin === self.location.origin &&
+    (url.pathname.endsWith('/') ||
+      url.pathname.endsWith('/index.html') ||
+      url.pathname.endsWith('/script.js') ||
+      url.pathname.endsWith('/style.css') ||
+      url.pathname.endsWith('/manifest.webmanifest'));
+
+  if (isAppShell) {
+    event.respondWith(
+      fetch(event.request)
+        .then(response => {
+          if (response && response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE).then(cache => cache.put(event.request, copy));
+          }
+          return response;
+        })
+        .catch(() => caches.match(event.request))
+    );
+    return;
+  }
+
+  event.respondWith(
+    caches.match(event.request).then(response => response || fetch(event.request))
+  );
 });
 
 self.addEventListener('notificationclick', event => {
