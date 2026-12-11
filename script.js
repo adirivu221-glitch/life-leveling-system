@@ -87,7 +87,8 @@ function ensureStateShape(s){
  const mainsInit=s.quests.filter(q=>q&&q.type==='main');
  if(mainsInit.length>0){
   const clInit=mainsInit.filter(q=>Boolean(q.cleared||q.doneKey)).length;
-  s.levelCap=clInit>=mainsInit.length?100:Math.min(100,Math.max(0,Math.floor(100*(clInit/mainsInit.length))));
+  const denom=mainsInit.length+1;
+  s.levelCap=clInit>=mainsInit.length?100:Math.min(100,Math.max(1,Math.floor(100*((clInit+1)/denom))));
  }else if(typeof s.levelCap!=='number'||isNaN(s.levelCap)){
   s.levelCap=Math.min(100,Math.max(10,s.level));
  }
