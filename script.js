@@ -46,6 +46,7 @@ const defaults=()=>({
  stats:{academic:0,physical:0,appearance:0,music:0,social:0,creation:0},
  quests:[],
  history:[],activeTimer:null,exploration:null,explores:0,materials:0,dayMode:'night',lastDaily:today(),lastWeekly:weekKey(),equippedTitle:'新米冒険者',
+titles:[],
  calendar:{
   events:[],
   multipliers:{},
@@ -132,6 +133,9 @@ function ensureStateShape(s){
 
 let state;
 try{state=ensureStateShape(JSON.parse(localStorage.getItem(KEY))||defaults())}catch{state=defaults()}
+// 称号データの初期化（既存セーブデータとの互換性を維持）
+if(!Array.isArray(state.titles))state.titles=[];
+if(typeof state.equippedTitle!=='string')state.equippedTitle='新米冒険者';
 backupAndMergeHistoricalTraining();
 function save(){localStorage.setItem(KEY,JSON.stringify(state))}
 function xpNeed(){return 100+(state.level-1)*8}
@@ -1866,29 +1870,75 @@ function completeQuest(q){
 }
 function addQuestModal(){
  const initialType=(currentFilter!=='all'?currentFilter:'daily');
+
  openModal(`<h2>クエストを追加</h2>
-  <div class="form-field"><label>クエスト名</label><input id="qName" placeholder="例：筋トレを30分する"></div>
-  <div class="form-field"><label>種類（登録先カテゴリー）</label><select id="qType">
-   <option value="daily" ${initialType==='daily'?'selected':''}>デイリー（毎日リセット）</option>
-   <option value="weekly" ${initialType==='weekly'?'selected':''}>ウィークリー（毎週リセット）</option>
-   <option value="main" ${initialType==='main'?'selected':''}>メイン（クリア数に応じてLv上限解放）</option>
-   <option value="side" ${initialType==='side'?'selected':''}>サイド（単発サブ目標）</option>
-   <option value="challenge" ${initialType==='challenge'?'selected':''}>チャレンジ（高難度単発）</option>
-  </select></div>
-  <div class="form-field"><label>目安時間（分）</label><input id="qMinutes" type="number" min="1" value="15"></div>
-  <div class="form-field"><label>能力</label><select id="qStat"><option value="academic">アカデミック</option><option value="physical">フィジカル</option><option value="appearance">アピアランス</option><option value="music">ミュージック</option><option value="social">ソーシャル</option><option value="creation">クリエーション</option></select></div>
-  <div class="form-field"><label>難易度</label><select id="qDifficulty"><option value="easy">EASY</option><option value="normal" ${initialType!=='main'?'selected':''}>NORMAL</option><option value="hard" ${initialType==='main'?'selected':''}>HARD</option></select></div>
-  <div class="form-field" id="qDeadlineField" style="${initialType==='main'?'':'display:none'}"><label>達成期限（任意）</label><input id="qDeadline" type="date" min="${today()}"><small class="muted">メインクエストの達成目標日を設定できます。期限を過ぎてもクエストは消えません。</small></div>
-  <div class="modal-actions"><button class="secondary-button" id="cancelModal">キャンセル</button><button class="primary-button" id="saveQuest">追加する</button></div>`);
+  <div class="form-field">
+   <label>クエスト名</label>
+   <input id="qName" placeholder="例：筋トレを30分する">
+  </div>
+
+  <div class="form-field">
+   <label>種類（登録先カテゴリー）</label>
+   <select id="qType">
+    <option value="daily" ${initialType==='daily'?'selected':''}>デイリー（毎日リセット）</option>
+    <option value="weekly" ${initialType==='weekly'?'selected':''}>ウィークリー（毎週リセット）</option>
+    <option value="main" ${initialType==='main'?'selected':''}>メイン（クリア数に応じてLv上限解放）</option>
+    <option value="side" ${initialType==='side'?'selected':''}>サイド（単発サブ目標）</option>
+    <option value="challenge" ${initialType==='challenge'?'selected':''}>チャレンジ（高難度単発）</option>
+   </select>
+  </div>
+
+  <div class="form-field">
+   <label>目安時間（分）</label>
+   <input id="qMinutes" type="number" min="1" value="15">
+  </div>
+
+  <div class="form-field">
+   <label>能力</label>
+   <select id="qStat">
+    <option value="academic">アカデミック</option>
+    <option value="physical">フィジカル</option>
+    <option value="appearance">アピアランス</option>
+    <option value="music">ミュージック</option>
+    <option value="social">ソーシャル</option>
+    <option value="creation">クリエーション</option>
+   </select>
+  </div>
+
+  <div class="form-field">
+   <label>難易度</label>
+   <select id="qDifficulty">
+    <option value="easy">EASY</option>
+    <option value="normal" ${initialType!=='main'?'selected':''}>NORMAL</option>
+    <option value="hard" ${initialType==='main'?'selected':''}>HARD</option>
+   </select>
+  </div>
+
+  <div class="form-field" id="qDeadlineField" style="${initialType==='main'?'':'display:none'}">
+   <label>達成期限（任意）</label>
+   <input id="qDeadline" type="date" min="${today()}">
+   <small class="muted">期限を過ぎてもクエストは消えません。</small>
+  </div>
+
+  <div class="modal-actions">
+   <button class="secondary-button" id="cancelModal">キャンセル</button>
+   <button class="primary-button" id="saveQuest">追加する</button>
+  </div>`);
+
  $('#cancelModal').onclick=closeModal;
- $('#qType').onchange=()=>{$('#qDeadlineField').style.display=$('#qType').value==='main'?'grid':'none'};
+
+ $('#qType').onchange=()=>{
+  $('#qDeadlineField').style.display=$('#qType').value==='main'?'grid':'none';
+ };
+
  $('#saveQuest').onclick=()=>{
   const name=$('#qName').value.trim();
   if(!name){toast('クエスト名を入力してね');return}
+
   const min=Math.max(1,Number($('#qMinutes').value)||15);
   const dif=$('#qDifficulty').value;
-  const typeSelect=$('#qType');
-  const qType=(typeSelect&&typeSelect.value)?typeSelect.value:'daily';
+  const qType=$('#qType').value||'daily';
+
   const newQuest={
    id:Date.now()+Math.floor(Math.random()*1000),
    name,
@@ -1901,8 +1951,11 @@ function addQuestModal(){
    doneKey:'',
    cleared:false
   };
+
   state.quests.push(newQuest);
+
   if(qType==='main')syncLevelCap();
+
   setQuestFilter(qType);
   closeModal();
   render();
