@@ -393,7 +393,10 @@ function renderRecords(){
  $('#recordList').innerHTML=state.history.slice(0,10).map(h=>`<div class="history-item"><span>${esc(h.title)}<br><small style="color:#8fa195">${new Date(h.date).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})} ・ ${esc(h.detail||'')}</small></span><span>+${h.reward||0} EXP</span></div>`).join('')||'<p class="muted">まだ記録はありません。</p>';
 }
 function renderHome(){
- $('#playerName').textContent=state.playerName;$('#levelLabel').textContent=state.level;$('#rankLabel').textContent='RANK '+roman(state.rank);$('#xpLabel').textContent=`${state.exp} / ${xpNeed()} EXP`;$('#xpBar').style.width=Math.min(100,(state.exp/xpNeed()*100))+'%';
+ $('#playerName').textContent=state.playerName;
+const titleEl=$('#equippedTitleDisplay');
+if(titleEl)titleEl.textContent=state.equippedTitle||'新米冒険者';
+$('#levelLabel').textContent=state.level;
  const capTag=$('#levelCapTag');if(capTag)capTag.textContent=`(上限Lv.${getLevelCap()})`;
  const target=new Date(state.targetDate+'T23:59:00+09:00');const days=Math.max(0,Math.ceil((target-new Date())/86400000));$('#daysLeft').textContent=days;
  const remaining=Math.max(0,100-state.level);const per=days?remaining/days:0;$('#paceText').textContent=state.level>=100?'目標達成！':`1日 約${per.toFixed(2)} Lv`;$('#paceSub').textContent=`Lv.100まで残り ${remaining} レベル`;
