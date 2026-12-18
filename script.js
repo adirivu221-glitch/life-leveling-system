@@ -1823,6 +1823,47 @@ function roman(n){return ['I','II','III','IV','V','VI','VII','VIII','IX','X'][Ma
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function openModal(html){$('#modalContent').innerHTML=html;$('#modalBackdrop').classList.add('show')}
 function closeModal(){$('#modalBackdrop').classList.remove('show')}
+
+function openTitleModal(){
+ const titles=Array.isArray(state.titles)?state.titles:[];
+ const equipped=state.equippedTitle||'新米冒険者';
+
+ const titleCards=titles.map((t,i)=>`
+  <div class="title-card">
+   ${t.image?`<img src="${t.image}" alt="${esc(t.name)}">`:''}
+   <div class="title-card-info">
+    <strong>${esc(t.name)}</strong>
+    <small>${t.acquiredAt?'獲得日：'+esc(t.acquiredAt):'獲得済み'}</small>
+    ${equipped===t.name
+      ?'<span class="title-equipped">装備中</span>'
+      :`<button class="secondary-button" data-equip-title="${i}">装備する</button>`}
+   </div>
+  </div>
+ `).join('');
+
+ openModal(`
+  <h2>称号一覧</h2>
+  <p>獲得した称号から1つ装備できます。</p>
+  <div class="title-list">
+   <div class="title-card">
+    <div class="title-card-info">
+     <strong>新米冒険者</strong>
+     <small>初期称号</small>
+     ${equipped==='新米冒険者'
+       ?'<span class="title-equipped">装備中</span>'
+       :'<button class="secondary-button" data-equip-title="default">装備する</button>'}
+    </div>
+   </div>
+   ${titleCards||'<p>まだ称号を獲得していません。</p>'}
+  </div>
+  <div class="modal-actions">
+   <button class="secondary-button" id="closeTitleModal">閉じる</button>
+  </div>
+ `);
+
+ $('#closeTitleModal').onclick=closeModal;
+}
+
 function fmt(ms){const s=Math.ceil(ms/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
 function startQuest(id){
  const q=state.quests.find(x=>x.id===id);if(!q)return;
