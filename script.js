@@ -2179,6 +2179,8 @@ function exportData(){const blob=new Blob([JSON.stringify(state,null,2)],{type:'
 function importData(file){const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.quests||!d.stats)throw 0;state=ensureStateShape(d);refreshPeriods();cleanupStaleNotifLogs();render();toast('バックアップを復元しました')}catch{toast('ファイルを読み込めませんでした')}};r.readAsText(file)}
 function bind(){
  document.addEventListener('click',e=>{
+    const titleCard=e.target.closest('[data-open-titles]');
+  if(titleCard){openTitleModal();return}
   const nav=e.target.closest('[data-screen]');if(nav){showScreen(nav.dataset.screen);return}
   const go=e.target.closest('[data-go]');if(go){showScreen(go.dataset.go);return}
   const goFilter=e.target.closest('[data-go-filter]');if(goFilter){setQuestFilter(goFilter.dataset.goFilter);showScreen('quests');return}
