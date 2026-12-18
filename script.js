@@ -1833,10 +1833,12 @@ function startQuest(id){
  $('#cancelModal').onclick=closeModal;
  $('#confirmClear').onclick=()=>completeQuest(q);
 }
+
 function completeQuest(q){
  const todayStr=today();
  const wasMain=(q.type==='main');
  const key=q.type==='weekly'?weekKey():todayStr;
+
  if(q.type==='daily'||q.type==='weekly'){
   q.doneKey=key;
  }else if(wasMain){
@@ -1850,15 +1852,64 @@ function completeQuest(q){
  const unlockedCap=wasMain?capSync.nextCap:null;
 
  const mult=getEffectiveMultiplier(todayStr);
- const earnedXp=Math.round(q.xp*mult);
+ const challengeMult=q.type==='challenge'?3:1;
+ const totalMult=mult*challengeMult;
+ const earnedXp=Math.round(q.xp*totalMult);
+
  const wasCappedBefore=isAtLevelCap();
  const up=gainXP(earnedXp);
- state.stats[q.stat]=(state.stats[q.stat]||0)+Math.max(1,Math.round(q.minutes/15));
- const detailStr=mult>1?`${typeName(q.type)} (×${formatMult(mult).replace('倍','')})`:typeName(q.type);
- state.history.unshift({date:new Date().toISOString(),title:q.name,detail:detailStr,reward:earnedXp,baseReward:q.xp,appliedMultiplier:mult,minutes:q.minutes,stat:Math.max(1,Math.round(q.minutes/15)),statName:statName(q.stat)});
- state.activeTimer=null;closeModal();render();
 
- if(wasMain&&unlockedCap!==null){
+ state.stats[q.stat]=(state.stats[q.stat]||0)+Math.max(1,Math.round(q.minutes/15));
+
+ const detailStr=
+  q.type==='challenge'
+   ? `チャレンジ (×3${mult>1?`・カレンダー×${formatMult(mult).replace('倍','')}`:''})`
+   : mult>1
+    ? `${typeName(q.type)} (×${formatMult(mult).replace('倍','')})`
+    : typeName(q.type);
+
+ state.history.unshift({
+  date:new Date().toISOString(),
+  title:q.name,
+  detail:detailStr,
+  reward:earnedXp,
+  baseReward:q.xp,
+  appliedMultiplier:totalMult,
+  minutes:q.minutes,
+  stat:Math.max(1,Math.round(q.minutes/15)),
+  statName:statName(q.stat)
+ });
+
+ // チャレンジ称号の自動獲得
+ let acquiredTitle=false;
+
+ if(q.type==='challenge'&&q.titleName){
+  if(!Array.isArray(state.titles))state.titles=[];
+
+  const alreadyOwned=state.titles.some(t=>t.id===q.id);
+
+  if(!alreadyOwned){
+   state.titles.push({
+    id:q.id,
+    name:q.titleName,
+    image:q.titleImage||'',
+    acquiredAt:new Date().toISOString()
+   });
+   acquiredTitle=true;
+  }
+
+  if(!state.equippedTitle||state.equippedTitle==='新米冒険者'){
+   state.equippedTitle=q.titleName;
+  }
+ }
+
+ state.activeTimer=null;
+ closeModal();
+ render();
+
+ if(acquiredTitle){
+  toast(`🏆 称号「${q.titleName}」を獲得！ +${earnedXp} EXP`);
+ }else if(wasMain&&unlockedCap!==null){
   toast(`🔓 メインクエスト達成！レベル上限が Lv.${unlockedCap} に更新！`);
  }else if(up){
   toast(`LEVEL UP! Lv.${state.level}`);
@@ -1868,6 +1919,8 @@ function completeQuest(q){
   toast(`+${earnedXp} EXP 獲得！`);
  }
 }
+
+
 function addQuestModal(){
  const initialType=(currentFilter!=='all'?currentFilter:'daily');
 
@@ -1882,10 +1935,23 @@ function addQuestModal(){
    <select id="qType">
     <option value="daily" ${initialType==='daily'?'selected':''}>デイリー（毎日リセット）</option>
     <option value="weekly" ${initialType==='weekly'?'selected':''}>ウィークリー（毎週リセット）</option>
-    <option value="main" ${initialType==='main'?'selected':''}>メイン（クリア数に応じてLv上限解放）</option>
+    <option value="main" ${initialType==='main'?'selected':''}>メイン（Lv上限解放）</option>
     <option value="side" ${initialType==='side'?'selected':''}>サイド（単発サブ目標）</option>
     <option value="challenge" ${initialType==='challenge'?'selected':''}>チャレンジ（高難度単発）</option>
    </select>
+  </div>
+
+  <div id="qTitleFields" style="${initialType==='challenge'?'':'display:none'}">
+   <div class="form-field">
+    <label>獲得する称号名</label>
+    <input id="qTitleName" maxlength="30" placeholder="例：限界を超えし者">
+   </div>
+   <div class="form-field">
+    <label>称号専用画像（横長）</label>
+    <input id="qTitleImage" type="file" accept="image/*">
+    <small class="muted">画像は横長に自動調整して保存します。</small>
+    <img id="qTitlePreview" style="display:none;width:100%;aspect-ratio:3/1;object-fit:cover;border:1px solid #526b5b;border-radius:6px;margin-top:8px">
+   </div>
   </div>
 
   <div class="form-field">
@@ -1928,16 +1994,87 @@ function addQuestModal(){
  $('#cancelModal').onclick=closeModal;
 
  $('#qType').onchange=()=>{
-  $('#qDeadlineField').style.display=$('#qType').value==='main'?'grid':'none';
+  const type=$('#qType').value;
+  $('#qDeadlineField').style.display=type==='main'?'grid':'none';
+  $('#qTitleFields').style.display=type==='challenge'?'block':'none';
  };
 
- $('#saveQuest').onclick=()=>{
+ $('#qTitleImage').onchange=()=>{
+  const file=$('#qTitleImage').files[0];
+  const preview=$('#qTitlePreview');
+  if(!file){
+   preview.style.display='none';
+   return;
+  }
+  if(!file.type.startsWith('image/')){
+   toast('画像ファイルを選択してください');
+   $('#qTitleImage').value='';
+   preview.style.display='none';
+   return;
+  }
+  const reader=new FileReader();
+  reader.onload=()=>{
+   preview.src=reader.result;
+   preview.style.display='block';
+  };
+  reader.readAsDataURL(file);
+ };
+
+ $('#saveQuest').onclick=async()=>{
   const name=$('#qName').value.trim();
   if(!name){toast('クエスト名を入力してね');return}
 
   const min=Math.max(1,Number($('#qMinutes').value)||15);
   const dif=$('#qDifficulty').value;
   const qType=$('#qType').value||'daily';
+
+  let titleName='';
+  let titleImage='';
+
+  if(qType==='challenge'){
+   titleName=$('#qTitleName').value.trim();
+   const file=$('#qTitleImage').files[0];
+
+   if(!titleName){
+    toast('称号名を入力してください');
+    return;
+   }
+   if(!file){
+    toast('称号画像を選択してください');
+    return;
+   }
+   if(!file.type.startsWith('image/')){
+    toast('画像ファイルを選択してください');
+    return;
+   }
+
+   try{
+    titleImage=await new Promise((resolve,reject)=>{
+     const reader=new FileReader();
+     reader.onerror=()=>reject(new Error('read error'));
+     reader.onload=()=>{
+      const img=new Image();
+      img.onerror=()=>reject(new Error('image error'));
+      img.onload=()=>{
+       const canvas=document.createElement('canvas');
+       canvas.width=900;
+       canvas.height=300;
+       const ctx=canvas.getContext('2d');
+       const scale=Math.max(900/img.width,300/img.height);
+       const w=img.width*scale;
+       const h=img.height*scale;
+       ctx.drawImage(img,(900-w)/2,(300-h)/2,w,h);
+       resolve(canvas.toDataURL('image/jpeg',0.75));
+      };
+      img.src=reader.result;
+     };
+     reader.readAsDataURL(file);
+    });
+   }catch(error){
+    toast('画像を読み込めませんでした');
+    return;
+   }
+  }
 
   const newQuest={
    id:Date.now()+Math.floor(Math.random()*1000),
@@ -1947,6 +2084,10 @@ function addQuestModal(){
    stat:$('#qStat').value,
    difficulty:dif,
    ...(qType==='main'&&$('#qDeadline').value?{deadline:$('#qDeadline').value}:{}),
+   ...(qType==='challenge'?{
+    titleName,
+    titleImage
+   }:{}),
    xp:Math.round(min*(dif==='hard'?2.2:dif==='easy'?1:1.5)),
    doneKey:'',
    cleared:false
@@ -1958,10 +2099,17 @@ function addQuestModal(){
 
   setQuestFilter(qType);
   closeModal();
-  render();
-  toast(`「${typeName(qType)}」に追加しました`);
+
+  try{
+   render();
+   toast(`「${typeName(qType)}」に追加しました`);
+  }catch(error){
+   console.error(error);
+   toast('保存容量が不足している可能性があります');
+  }
  };
 }
+
 function editMainQuestDeadline(id){
  const q=state.quests.find(x=>x&&x.id===id&&x.type==='main');
  if(!q)return;
