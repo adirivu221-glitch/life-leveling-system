@@ -653,3 +653,61 @@ button, a, [role="button"], .filter, .nav-item, .quick-card {
 input, select, textarea {
   font-size: 16px !important;
 }
+
+/* ===== 称号システム ===== */
+.equipped-title{
+ display:block;
+ color:#e9c477;
+ font-size:11px;
+ margin-top:4px;
+ letter-spacing:1px;
+}
+
+.title-list{
+ display:flex;
+ flex-direction:column;
+ gap:12px;
+ max-height:55vh;
+ overflow-y:auto;
+ margin:16px 0;
+}
+
+.title-card{
+ display:flex;
+ align-items:center;
+ gap:12px;
+ padding:12px;
+ border:1px solid #66563b;
+ border-radius:8px;
+ background:#18221e;
+}
+
+.title-card img{
+ width:100%;
+ max-width:130px;
+ aspect-ratio:3/1;
+ object-fit:cover;
+ border-radius:4px;
+}
+
+.title-card-info{
+ display:flex;
+ flex-direction:column;
+ align-items:flex-start;
+ gap:6px;
+ min-width:0;
+}
+
+.title-card-info strong{
+ color:#f0d18c;
+}
+
+.title-card-info small{
+ color:#a5b29f;
+}
+
+.title-equipped{
+ color:#a5c58e;
+ font-size:12px;
+ font-weight:bold;
+}
