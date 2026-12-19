@@ -299,9 +299,12 @@ let currentFilter='all';
 function questCard(q){
  const done=q.doneKey===(q.type==='weekly'?weekKey():today());
  const mult=getEffectiveMultiplier(today());
- const boostedXp=Math.round(q.xp*mult);
- const xpDisp=mult>1?`✦ ${boostedXp} EXP <small style="color:#a5c58e">(基本${q.xp} × ${formatMult(mult)})</small>`:`✦ ${q.xp} EXP`;
- const mainBadge=(()=>{
+ const challengeMult=q.type==='challenge'?3:1;
+ const boostedXp=Math.round(q.xp*mult*challengeMult);
+ const xpDisp=(mult>1||challengeMult>1)
+  ?`✦ ${boostedXp} EXP <small style="color:#a5c58e">(基本${q.xp} × ${formatMult(mult)}${challengeMult>1?' × 3（チャレンジ）':''})</small>`
+  :`✦ ${q.xp} EXP`;
+   const mainBadge=(()=>{
  if(q.type!=='main')return '';
  const mAll=getMainQuests();
  const mCleared=mAll.filter(isMainQuestCleared).length;
@@ -1870,13 +1873,17 @@ function startQuest(id){
  const done=(q.type==='main')?isMainQuestCleared(q):(q.doneKey===(q.type==='weekly'?weekKey():today()));
  if(done)return;
  const mult=getEffectiveMultiplier(today());
- const boostedXp=Math.round(q.xp*mult);
- const xpNote=mult>1?`${boostedXp} EXP（基本${q.xp} × ${formatMult(mult)}）`:`${q.xp} EXP`;
+ const challengeMult=q.type==='challenge'?3:1;
+ const boostedXp=Math.round(q.xp*mult*challengeMult);
+ const xpNote=(mult>1||challengeMult>1)
+  ?`${boostedXp} EXP（基本${q.xp} × ${formatMult(mult)}${challengeMult>1?' × 3（チャレンジ）':''}）`
+  :`${q.xp} EXP`;
  const capWarn=(isAtLevelCap()&&q.type!=='main')?`<br><small style="color:#ffd36e">※現在レベル上限(Lv.${getLevelCap()})に達しています。レベルアップにはメインクエスト達成が必要です。</small>`:'';
  openModal(`<h2>クエストをクリアしますか？</h2><p>${esc(q.name)}<br>${q.minutes}分 ・ 報酬 ${xpNote}${capWarn}</p><div class="modal-actions"><button class="secondary-button" id="cancelModal">キャンセル</button><button class="primary-button" id="confirmClear">クリア！</button></div>`);
  $('#cancelModal').onclick=closeModal;
  $('#confirmClear').onclick=()=>completeQuest(q);
 }
+
 
 function completeQuest(q){
  const todayStr=today();
@@ -2220,6 +2227,22 @@ function exportData(){const blob=new Blob([JSON.stringify(state,null,2)],{type:'
 function importData(file){const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.quests||!d.stats)throw 0;state=ensureStateShape(d);refreshPeriods();cleanupStaleNotifLogs();render();toast('バックアップを復元しました')}catch{toast('ファイルを読み込めませんでした')}};r.readAsText(file)}
 function bind(){
  document.addEventListener('click',e=>{
+  const equipTitle=e.target.closest('[data-equip-title]');
+  if(equipTitle){
+   const idx=equipTitle.dataset.equipTitle;
+   if(idx==='default'){
+    state.equippedTitle='新米冒険者';
+   }else{
+    const title=state.titles[Number(idx)];
+    if(!title)return;
+    state.equippedTitle=title.name;
+   }
+   save();
+   renderHome();
+   openTitleModal();
+   toast('称号を装備しました！');
+   return;
+  }
     const titleCard=e.target.closest('[data-open-titles]');
   if(titleCard){openTitleModal();return}
   const nav=e.target.closest('[data-screen]');if(nav){showScreen(nav.dataset.screen);return}
