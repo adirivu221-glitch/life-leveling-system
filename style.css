@@ -654,60 +654,79 @@ input, select, textarea {
   font-size: 16px !important;
 }
 
-/* ===== 称号システム ===== */
-.equipped-title{
- display:block;
- color:#e9c477;
- font-size:11px;
- margin-top:4px;
- letter-spacing:1px;
+
+/* ===== FULL IMAGE TITLE CARD ===== */
+.title-card-full{
+ width:100%;
+ overflow:hidden;
+ border:1px solid #66563b;
+ border-radius:16px;
+ background:#17231d;
+ margin-bottom:18px;
 }
 
-.title-list{
+.title-art{
+ position:relative;
+ width:100%;
+ height:300px;
+ overflow:hidden;
+ background:#24372c;
+}
+
+.title-art img{
+ position:absolute;
+ inset:0;
+ width:100%;
+ height:100%;
+ max-width:none;
+ aspect-ratio:auto;
+ object-fit:cover;
+ border-radius:0;
+}
+
+.title-overlay{
+ position:absolute;
+ right:16px;
+ bottom:16px;
+ max-width:75%;
+ padding:14px 18px;
+ border-radius:12px;
+ background:rgba(8,18,14,.88);
  display:flex;
  flex-direction:column;
- gap:12px;
- max-height:55vh;
- overflow-y:auto;
- margin:16px 0;
+ gap:5px;
 }
 
-.title-card{
+.title-overlay strong{
+ color:#fff;
+ font-size:clamp(18px,4vw,28px);
+}
+
+.title-overlay small{
+ color:#aaa;
+ font-size:12px;
+ letter-spacing:2px;
+}
+
+.default-title-art{
+ background:linear-gradient(135deg,#263d30,#101b16);
+}
+
+.title-card-action{
  display:flex;
  align-items:center;
+ justify-content:space-between;
+ flex-wrap:wrap;
  gap:12px;
- padding:12px;
- border:1px solid #66563b;
- border-radius:8px;
- background:#18221e;
+ padding:14px 16px;
 }
 
-.title-card img{
- width:100%;
- max-width:130px;
- aspect-ratio:3/1;
- object-fit:cover;
- border-radius:4px;
-}
-
-.title-card-info{
- display:flex;
- flex-direction:column;
- align-items:flex-start;
- gap:6px;
- min-width:0;
-}
-
-.title-card-info strong{
- color:#f0d18c;
-}
-
-.title-card-info small{
+.title-card-action>small{
  color:#a5b29f;
 }
 
-.title-equipped{
- color:#a5c58e;
- font-size:12px;
- font-weight:bold;
+.title-card-action .title-equipped{
+ background:#173b29;
+ padding:7px 12px;
+ border-radius:20px;
 }
