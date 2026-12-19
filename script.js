@@ -1832,11 +1832,16 @@ function openTitleModal(){
  const equipped=state.equippedTitle||'新米冒険者';
 
  const titleCards=titles.map((t,i)=>`
-  <div class="title-card">
-   ${t.image?`<img src="${t.image}" alt="${esc(t.name)}">`:''}
-   <div class="title-card-info">
-    <strong>${esc(t.name)}</strong>
-    <small>${t.acquiredAt?'獲得日：'+esc(t.acquiredAt):'獲得済み'}</small>
+  <div class="title-card-full">
+   <div class="title-art">
+    ${t.image?`<img src="${t.image}" alt="${esc(t.name)}">`:''}
+    <div class="title-overlay">
+     <strong>${esc(t.name)}</strong>
+     <small>TITLE COLLECTION</small>
+    </div>
+   </div>
+   <div class="title-card-action">
+    <small>獲得日：${esc(t.acquiredAt||'獲得済み')}</small>
     ${equipped===t.name
       ?'<span class="title-equipped">装備中</span>'
       :`<button class="secondary-button" data-equip-title="${i}">装備する</button>`}
@@ -1845,12 +1850,17 @@ function openTitleModal(){
  `).join('');
 
  openModal(`
-  <h2>称号一覧</h2>
-  <p>獲得した称号から1つ装備できます。</p>
+  <h2>TITLE COLLECTION</h2>
+  <p>獲得した称号を選択してください。</p>
   <div class="title-list">
-   <div class="title-card">
-    <div class="title-card-info">
-     <strong>新米冒険者</strong>
+   <div class="title-card-full">
+    <div class="title-art default-title-art">
+     <div class="title-overlay">
+      <strong>新米冒険者</strong>
+      <small>DEFAULT TITLE</small>
+     </div>
+    </div>
+    <div class="title-card-action">
      <small>初期称号</small>
      ${equipped==='新米冒険者'
        ?'<span class="title-equipped">装備中</span>'
@@ -1863,7 +1873,6 @@ function openTitleModal(){
    <button class="secondary-button" id="closeTitleModal">閉じる</button>
   </div>
  `);
-
  $('#closeTitleModal').onclick=closeModal;
 }
 
