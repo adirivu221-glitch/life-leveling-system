@@ -391,10 +391,32 @@ const achievements=[
  ['🌟','人生の攻略者','レベル20に到達する',s=>s.level>=20]
 ];
 function renderAchievements(){const earned=achievements.filter(a=>a[3](state)).length;$('#achievementCount').textContent=earned+' / '+achievements.length;$('#achievementList').innerHTML=achievements.map(a=>`<div class="achievement-card ${a[3](state)?'':'locked'}"><div class="px-medal">${a[0]}</div><b>${a[1]}</b><small>${a[2]}</small></div>`).join('')}
+
 function renderRecords(){
- $('#recordCompleted').textContent=state.history.length;$('#recordXp').textContent=state.history.reduce((n,h)=>n+(h.reward||0),0);$('#recordMinutes').textContent=state.history.reduce((n,h)=>n+(h.minutes||0),0);$('#recordExplores').textContent=state.explores;
- $('#recordList').innerHTML=state.history.slice(0,10).map(h=>`<div class="history-item"><span>${esc(h.title)}<br><small style="color:#8fa195">${new Date(h.date).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})} ・ ${esc(h.detail||'')}</small></span><span>+${h.reward||0} EXP</span></div>`).join('')||'<p class="muted">まだ記録はありません。</p>';
+ const history=Array.isArray(state.history)?state.history:[];
+ const permanentTypes=['main','side','challenge'];
+
+ // メイン・サイド・チャレンジのみを達成数にカウント
+ const permanentHistory=history.filter(h=>permanentTypes.includes(h.type));
+
+ $('#recordCompleted').textContent=permanentHistory.length;
+ $('#recordXp').textContent=history.reduce((n,h)=>n+(h.reward||0),0);
+ $('#recordMinutes').textContent=history.reduce((n,h)=>n+(h.minutes||0),0);
+ $('#recordExplores').textContent=state.explores;
+
+ // 既存の最近の冒険一覧は維持
+ $('#recordList').innerHTML=history.slice(0,10).map(h=>`
+  <div class="history-item">
+   <span>${esc(h.title)}<br>
+    <small style="color:#8fa195">
+     ${new Date(h.date).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})} ・ ${esc(h.detail||'')}
+    </small>
+   </span>
+   <span>+${h.reward||0} EXP</span>
+  </div>
+ `).join('')||'<p class="muted">まだ記録はありません。</p>';
 }
+
 function renderHome(){
  $('#playerName').textContent=state.playerName;
 const titleEl=$('#equippedTitleDisplay');
