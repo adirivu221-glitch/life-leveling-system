@@ -1931,6 +1931,8 @@ function completeQuest(q){
  state.history.unshift({
   date:new Date().toISOString(),
   title:q.name,
+  type:q.type,
+  questId:q.id,
   detail:detailStr,
   reward:earnedXp,
   baseReward:q.xp,
@@ -1938,7 +1940,7 @@ function completeQuest(q){
   minutes:q.minutes,
   stat:Math.max(1,Math.round(q.minutes/15)),
   statName:statName(q.stat)
- });
+});
 
  // チャレンジ称号の自動獲得
  let acquiredTitle=false;
