@@ -730,3 +730,55 @@ input, select, textarea {
  padding:7px 12px;
  border-radius:20px;
 }
+
+
+/* 達成済みクエストパネル */
+.completed-quest-panel{
+  width:100%;
+}
+
+.completed-quest-panel .panel-title{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+
+.completed-quest-toggle{
+  width:38px;
+  height:32px;
+  border:1px solid rgba(143,161,149,.25);
+  border-radius:10px;
+  background:#1b2923;
+  color:#d8e6dc;
+  font-size:22px;
+  cursor:pointer;
+}
+
+.completed-quest-tabs{
+  display:flex;
+  gap:8px;
+  overflow-x:auto;
+  padding:12px 0;
+}
+
+.completed-quest-tab{
+  flex:1 0 auto;
+  padding:9px 15px;
+  border:1px solid rgba(143,161,149,.2);
+  border-radius:999px;
+  background:#18241f;
+  color:#aabbb0;
+  font-size:13px;
+  cursor:pointer;
+  white-space:nowrap;
+}
+
+.completed-quest-tab.active{
+  background:#294638;
+  border-color:#7bc47f;
+  color:#fff;
+}
+
+#completedQuestContent[hidden]{
+  display:none;
+}
