@@ -149,10 +149,39 @@
     <div id="hexRadarStats" style="width: 100%; display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px 12px; font-size: 13px;"></div>
   </div>
 </div>
-        <div class="panel">
-          <div class="panel-title"><h3>成長の記録</h3><span>累計</span></div>
-          <div id="statHistory" class="history-list"><p class="muted">クエストを達成すると、ここに成長が記録される。</p></div>
-        </div>
+       
+<div class="panel record-quest-panel">
+  <div class="panel-title record-quest-heading">
+    <div>
+      <h3>達成済みクエスト</h3>
+      <span>COMPLETED QUESTS</span>
+    </div>
+    <button
+      class="record-quest-toggle"
+      id="recordQuestToggle"
+      aria-label="達成済みクエストを開く"
+      aria-expanded="false"
+    >⌄</button>
+  </div>
+
+  <div id="recordQuestContent" hidden>
+    <div class="record-quest-filters" id="recordQuestFilters">
+      <button class="record-quest-filter active" data-record-filter="daily">デイリー</button>
+      <button class="record-quest-filter" data-record-filter="weekly">ウィークリー</button>
+      <button class="record-quest-filter" data-record-filter="challenge">チャレンジ</button>
+      <button class="record-quest-filter" data-record-filter="main">メイン</button>
+      <button class="record-quest-filter" data-record-filter="side">サイド</button>
+    </div>
+
+    <div id="recordQuestList" class="history-list">
+      <p class="muted">達成したクエストはまだありません。</p>
+    </div>
+  </div>
+</div>
+
+<!-- 既存データ処理との互換性用 -->
+<div id="recordList" hidden></div>
+
       </section>
 
       <section class="screen" id="achievementsScreen">
