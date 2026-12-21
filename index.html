@@ -149,10 +149,30 @@
     <div id="hexRadarStats" style="width: 100%; display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px 12px; font-size: 13px;"></div>
   </div>
 </div>
-       <div class="panel">
-  <div class="panel-title"><h3>最近の冒険</h3><span>最新10件</span></div>
-  <div id="recordList" class="history-list"><p class="muted">まだ記録はありません。</p></div>
+     
+<div class="panel completed-quest-panel">
+  <div class="panel-title">
+    <h3>達成済みクエスト</h3>
+    <button type="button" id="completedQuestToggle" class="completed-quest-toggle" aria-expanded="false">⌄</button>
+  </div>
+
+  <div id="completedQuestContent" hidden>
+    <div class="completed-quest-tabs">
+      <button type="button" class="completed-quest-tab active" data-completed-type="daily">デイリー</button>
+      <button type="button" class="completed-quest-tab" data-completed-type="weekly">ウィークリー</button>
+      <button type="button" class="completed-quest-tab" data-completed-type="challenge">チャレンジ</button>
+      <button type="button" class="completed-quest-tab" data-completed-type="main">メイン</button>
+      <button type="button" class="completed-quest-tab" data-completed-type="side">サイド</button>
+    </div>
+
+    <div id="completedQuestList" class="history-list">
+      <p class="muted">まだ達成したクエストはありません。</p>
+    </div>
+  </div>
+
+  <div id="recordList" hidden></div>
 </div>
+
 
       </section>
 
