@@ -417,6 +417,49 @@ function renderRecords(){
  `).join('')||'<p class="muted">まだ記録はありません。</p>';
 }
 
+let completedQuestType='daily';
+
+function renderCompletedQuests(){
+ const history=Array.isArray(state.history)?state.history:[];
+ const list=$('#completedQuestList');
+
+ if(!list)return;
+
+ const quests=history.filter(h=>h.type===completedQuestType);
+
+ list.innerHTML=quests.length
+  ? quests.map(h=>`
+    <div class="history-item">
+      <span>
+        ${esc(h.title)}
+        <br>
+        <small style="color:#8fa195">
+          ${new Date(h.date).toLocaleString('ja-JP',{
+            timeZone:'Asia/Tokyo',
+            month:'numeric',
+            day:'numeric'
+          })}
+        </small>
+      </span>
+      <span>+${h.reward||0} EXP</span>
+    </div>
+   `).join('')
+  : '<p class="muted">この種類の達成記録はまだありません。</p>';
+}
+
+function toggleCompletedQuests(){
+ const content=$('#completedQuestContent');
+ const button=$('#completedQuestToggle');
+
+ if(!content||!button)return;
+
+ const isOpen=!content.hidden;
+ content.hidden=isOpen;
+ button.textContent=isOpen?'⌄':'⌃';
+ button.setAttribute('aria-expanded',String(!isOpen));
+
+ if(!isOpen)renderCompletedQuests();
+}
 function renderHome(){
  $('#playerName').textContent=state.playerName;
 const titleEl=$('#equippedTitleDisplay');
