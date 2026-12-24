@@ -150,7 +150,27 @@
   </div>
 </div>
      
-<div class="panel completed-quest-panel">
+
+
+
+      </section>
+
+      <section class="screen" id="achievementsScreen">
+        <div class="page-heading"><span class="eyebrow">ACHIEVEMENTS</span><h1>アチーブメント</h1><p>歩んできた証を集めよう。</p></div>
+        <div class="achievement-summary panel"><b id="achievementCount">0 / 8</b><span>獲得した称号・実績</span></div>
+        <div id="achievementList" class="achievement-grid"></div>
+      </section>
+
+      <section class="screen" id="recordsScreen">
+        <div class="page-heading"><span class="eyebrow">CHRONICLE LOG</span><h1>レコード</h1><p>今日までの冒険の記録帳を振り返る。</p></div>
+        <div class="record-grid">
+          <div class="record-card"><span>達成クエスト</span><b id="recordCompleted">0</b><small>QUESTS</small></div>
+          <div class="record-card"><span>獲得経験値</span><b id="recordXp">0</b><small>EXP</small></div>
+          <div class="record-card"><span>学習・活動時間</span><b id="recordMinutes">0</b><small>MINUTES</small></div>
+          <div class="record-card"><span>探索回数</span><b id="recordExplores">0</b><small>EXPEDITIONS</small></div>
+        </div>
+        <div class="panel">
+         <div class="panel completed-quest-panel">
   <div class="panel-title">
     <h3>達成済みクエスト</h3>
     <button type="button" id="completedQuestToggle" class="completed-quest-toggle" aria-expanded="false">⌄</button>
@@ -173,27 +193,6 @@
   <div id="recordList" hidden></div>
 </div>
 
-
-      </section>
-
-      <section class="screen" id="achievementsScreen">
-        <div class="page-heading"><span class="eyebrow">ACHIEVEMENTS</span><h1>アチーブメント</h1><p>歩んできた証を集めよう。</p></div>
-        <div class="achievement-summary panel"><b id="achievementCount">0 / 8</b><span>獲得した称号・実績</span></div>
-        <div id="achievementList" class="achievement-grid"></div>
-      </section>
-
-      <section class="screen" id="recordsScreen">
-        <div class="page-heading"><span class="eyebrow">CHRONICLE LOG</span><h1>レコード</h1><p>今日までの冒険の記録帳を振り返る。</p></div>
-        <div class="record-grid">
-          <div class="record-card"><span>達成クエスト</span><b id="recordCompleted">0</b><small>QUESTS</small></div>
-          <div class="record-card"><span>獲得経験値</span><b id="recordXp">0</b><small>EXP</small></div>
-          <div class="record-card"><span>学習・活動時間</span><b id="recordMinutes">0</b><small>MINUTES</small></div>
-          <div class="record-card"><span>探索回数</span><b id="recordExplores">0</b><small>EXPEDITIONS</small></div>
-        </div>
-        <div class="panel">
-          <div class="panel-title"><h3>最近の冒険</h3><span>最新10件</span></div>
-          <div id="recordList" class="history-list"><p class="muted">まだ記録はありません。</p></div>
-        </div>
         <div class="panel">
           <div class="panel-title"><h3>データ管理</h3></div>
           <p class="muted">機種変更やバックアップ用にデータを保存・復元できます。</p>
