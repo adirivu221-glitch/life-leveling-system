@@ -2260,6 +2260,26 @@ function exportData(){const blob=new Blob([JSON.stringify(state,null,2)],{type:'
 function importData(file){const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.quests||!d.stats)throw 0;state=ensureStateShape(d);refreshPeriods();cleanupStaleNotifLogs();render();toast('バックアップを復元しました')}catch{toast('ファイルを読み込めませんでした')}};r.readAsText(file)}
 function bind(){
  document.addEventListener('click',e=>{
+  
+  const completedToggle=e.target.closest('#completedQuestToggle');
+  if(completedToggle){
+   toggleCompletedQuests();
+   return;
+  }
+
+  const completedTab=e.target.closest('[data-completed-type]');
+  if(completedTab){
+   completedQuestType=completedTab.dataset.completedType;
+
+   $$('.completed-quest-tab').forEach(tab=>{
+    tab.classList.toggle('active',tab===completedTab);
+   });
+
+   renderCompletedQuests();
+   return;
+  }
+
+  
   const equipTitle=e.target.closest('[data-equip-title]');
   if(equipTitle){
    const idx=equipTitle.dataset.equipTitle;
